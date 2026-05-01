@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZQBIT Game Hub</title>
+
+<style>
+body{
+background:#020617;
+color:white;
+font-family:Arial;
+text-align:center;
+padding-top:30px;
+}
+
+h1{
+color:#38bdf8;
+}
+
+button{
+padding:14px 26px;
+margin:10px;
+border:none;
+border-radius:12px;
+font-size:16px;
+cursor:pointer;
+}
+
+.join{background:#22c55e;color:white;}
+.spin{background:#3b82f6;color:white;display:none;}
+.withdraw{background:#f59e0b;color:white;display:none;}
+.bonus{background:#a855f7;color:white;display:none;}
+.lock{background:gray;}
+
+.balance{
+font-size:22px;
+color:#facc15;
+margin-top:10px;
+}
+
+.livebox{
+margin-top:25px;
+font-size:14px;
+color:#94a3b8;
+height:40px;
+overflow:hidden;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ZQBIT Spin & Earn 🎮</h1>
+
+<p>Join both channels to unlock game</p>
+
+<a href="https://t.me/+fEF80sTbj4MzMDll">
+<button class="join" onclick="unlock1()">Join Channel 1</button>
+</a>
+
+<br>
+
+<a href="https://t.me/+9sasitpcw5djMjE1">
+<button class="join" onclick="unlock2()">Join Channel 2</button>
+</a>
+
+<br>
+
+<button id="statusBtn" class="lock">Game Locked 🔒</button>
+
+<div class="balance" id="balanceBox">
+Balance: 0 Coins
+</div>
+
+<br>
+
+<button id="spinBtn" class="spin" onclick="spinWheel()">SPIN NOW 🎡</button>
+
+<br>
+
+<button id="bonusBtn" class="bonus" onclick="dailyBonus()">DAILY BONUS 🎁</button>
+
+<br>
+
+<button id="withdrawBtn" class="withdraw" onclick="withdraw()">Withdraw Coins 💰</button>
+
+<div class="livebox" id="liveWithdraw"></div>
+
+<script>
+
+let joined1=false;
+let joined2=false;
+
+let balance=localStorage.getItem("coins");
+let bonusClaimed=localStorage.getItem("dailyBonus");
+
+if(balance==null){balance=0;}
+
+updateBalance();
+
+function unlock1(){
+joined1=true;
+checkUnlock();
+}
+
+function unlock2(){
+joined2=true;
+checkUnlock();
+}
+
+function checkUnlock(){
+
+if(joined1 && joined2){
+
+document.getElementById("statusBtn").innerText="Game Unlocked ✅";
+
+document.getElementById("spinBtn").style.display="inline-block";
+document.getElementById("withdrawBtn").style.display="inline-block";
+document.getElementById("bonusBtn").style.display="inline-block";
+
+}
+}
+
+function spinWheel(){
+
+let rewards=[5,10,20,50,0,15];
+
+let win=rewards[Math.floor(Math.random()*rewards.length)];
+
+balance=parseInt(balance)+win;
+
+localStorage.setItem("coins",balance);
+
+alert("You won "+win+" coins!");
+
+updateBalance();
+}
+
+function dailyBonus(){
+
+let today=new Date().getDate();
+
+if(bonusClaimed==today){
+
+alert("Daily bonus already claimed today ❌");
+
+}else{
+
+balance=parseInt(balance)+25;
+
+localStorage.setItem("coins",balance);
+localStorage.setItem("dailyBonus",today);
+
+alert("You received 25 bonus coins 🎁");
+
+updateBalance();
+
+}
+}
+
+function withdraw(){
+
+if(balance<200){
+
+alert("Minimum withdraw = 200 coins");
+
+}else{
+
+alert("Withdraw request submitted ✅");
+
+}
+}
+
+function updateBalance(){
+
+document.getElementById("balanceBox").innerText=
+"Balance: "+balance+" Coins";
+
+}
+
+
+/* LIVE WITHDRAW TICKER */
+
+let names=["Rahul","Amit","Sonia","Priya","Rohit","Anjali","Karan","Vikas"];
+
+function randomWithdraw(){
+
+let user=names[Math.floor(Math.random()*names.length)];
+
+let amount=[120,250,500,750][Math.floor(Math.random()*4)];
+
+document.getElementById("liveWithdraw").innerText=
+user+" withdrew ₹"+amount+" successfully";
+
+}
+
+setInterval(randomWithdraw,3000);
+
+</script>
+
+</body>
+</html>
