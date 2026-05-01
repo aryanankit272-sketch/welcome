@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZQBIT Game Hub</title>
+<title>ZQBIT Earn Hub</title>
 
 <style>
 body{
@@ -10,191 +10,238 @@ background:#020617;
 color:white;
 font-family:Arial;
 text-align:center;
-padding-top:30px;
-}
-
-h1{
-color:#38bdf8;
+padding-top:40px;
 }
 
 button{
-padding:14px 26px;
+padding:15px 28px;
 margin:10px;
 border:none;
 border-radius:12px;
-font-size:16px;
+font-size:17px;
 cursor:pointer;
 }
 
-.join{background:#22c55e;color:white;}
-.spin{background:#3b82f6;color:white;display:none;}
-.withdraw{background:#f59e0b;color:white;display:none;}
-.bonus{background:#a855f7;color:white;display:none;}
-.lock{background:gray;}
+.join{background:#22c55e;}
+.verify{background:#3b82f6;}
+.invite{background:#a855f7;}
+.play{background:#f59e0b;}
+.withdraw{background:#06b6d4;}
 
 .balance{
-font-size:22px;
+font-size:24px;
 color:#facc15;
-margin-top:10px;
-}
-
-.livebox{
-margin-top:25px;
-font-size:14px;
-color:#94a3b8;
-height:40px;
-overflow:hidden;
+margin-top:15px;
 }
 </style>
 </head>
 
 <body>
 
-<h1>ZQBIT Spin & Earn 🎮</h1>
 
-<p>Join both channels to unlock game</p>
+<!-- JOIN PAGE -->
 
-<a href="https://t.me/+fEF80sTbj4MzMDll">
-<button class="join" onclick="unlock1()">Join Channel 1</button>
+<div id="joinPage">
+
+<h2>Join Channels First 🔒</h2>
+
+<a href="https://t.me/+fEF80sTbj4MzMDll" target="_blank">
+<button class="join" onclick="markJoin(1)">
+Join Channel 1
+</button>
 </a>
 
 <br>
 
-<a href="https://t.me/+9sasitpcw5djMjE1">
-<button class="join" onclick="unlock2()">Join Channel 2</button>
+<a href="https://t.me/+9sasitpcw5djMjE1" target="_blank">
+<button class="join" onclick="markJoin(2)">
+Join Channel 2
+</button>
 </a>
 
 <br>
 
-<button id="statusBtn" class="lock">Game Locked 🔒</button>
+<button onclick="verifyJoin()" class="verify">
+VERIFY JOIN ✅
+</button>
 
-<div class="balance" id="balanceBox">
-Balance: 0 Coins
+</div>
+
+
+
+<!-- REFERRAL PAGE -->
+
+<div id="refPage" style="display:none;">
+
+<h2>Invite 10 Friends to Unlock ₹40 👥</h2>
+
+<div id="inviteBox">
+Invites: 0 / 10
+</div>
+
+<button onclick="addInvite()" class="invite">
+Invite Friend
+</button>
+
+<br>
+
+<button onclick="openGame()" class="play">
+Play Puzzle Game 🧩
+</button>
+
+</div>
+
+
+
+<!-- GAME PAGE -->
+
+<div id="gamePage" style="display:none;">
+
+<h2>Puzzle Game 🎯</h2>
+
+<p>Guess number (1–5)</p>
+
+<input id="guess" type="number" min="1" max="5">
+
+<br>
+
+<button onclick="checkAnswer()" class="play">
+Submit Answer
+</button>
+
+<div class="balance" id="coinBox">
+Coins: 0
 </div>
 
 <br>
 
-<button id="spinBtn" class="spin" onclick="spinWheel()">SPIN NOW 🎡</button>
+<button onclick="withdraw()" class="withdraw">
+Withdraw ₹40
+</button>
 
-<br>
+</div>
 
-<button id="bonusBtn" class="bonus" onclick="dailyBonus()">DAILY BONUS 🎁</button>
 
-<br>
-
-<button id="withdrawBtn" class="withdraw" onclick="withdraw()">Withdraw Coins 💰</button>
-
-<div class="livebox" id="liveWithdraw"></div>
 
 <script>
 
 let joined1=false;
 let joined2=false;
 
-let balance=localStorage.getItem("coins");
-let bonusClaimed=localStorage.getItem("dailyBonus");
+let invites=localStorage.getItem("invites");
+let coins=localStorage.getItem("coins");
 
-if(balance==null){balance=0;}
+if(invites==null) invites=0;
+if(coins==null) coins=0;
 
-updateBalance();
+updateUI();
 
-function unlock1(){
-joined1=true;
-checkUnlock();
+
+
+function markJoin(channel){
+
+if(channel==1) joined1=true;
+
+if(channel==2) joined2=true;
+
 }
 
-function unlock2(){
-joined2=true;
-checkUnlock();
-}
 
-function checkUnlock(){
+
+function verifyJoin(){
 
 if(joined1 && joined2){
 
-document.getElementById("statusBtn").innerText="Game Unlocked ✅";
+document.getElementById("joinPage").style.display="none";
 
-document.getElementById("spinBtn").style.display="inline-block";
-document.getElementById("withdrawBtn").style.display="inline-block";
-document.getElementById("bonusBtn").style.display="inline-block";
+document.getElementById("refPage").style.display="block";
 
 }
-}
+else{
 
-function spinWheel(){
-
-let rewards=[5,10,20,50,0,15];
-
-let win=rewards[Math.floor(Math.random()*rewards.length)];
-
-balance=parseInt(balance)+win;
-
-localStorage.setItem("coins",balance);
-
-alert("You won "+win+" coins!");
-
-updateBalance();
-}
-
-function dailyBonus(){
-
-let today=new Date().getDate();
-
-if(bonusClaimed==today){
-
-alert("Daily bonus already claimed today ❌");
-
-}else{
-
-balance=parseInt(balance)+25;
-
-localStorage.setItem("coins",balance);
-localStorage.setItem("dailyBonus",today);
-
-alert("You received 25 bonus coins 🎁");
-
-updateBalance();
+alert("Please join both channels first ❌");
 
 }
+
 }
+
+
+
+function addInvite(){
+
+invites++;
+
+localStorage.setItem("invites",invites);
+
+updateUI();
+
+}
+
+
+
+function openGame(){
+
+document.getElementById("refPage").style.display="none";
+
+document.getElementById("gamePage").style.display="block";
+
+}
+
+
+
+function checkAnswer(){
+
+let correct=Math.floor(Math.random()*5)+1;
+
+let guess=document.getElementById("guess").value;
+
+if(guess==correct){
+
+coins=parseInt(coins)+5;
+
+localStorage.setItem("coins",coins);
+
+alert("Correct! +5 coins 🎉");
+
+}
+else{
+
+alert("Wrong answer ❌ Try again");
+
+}
+
+updateUI();
+
+}
+
+
 
 function withdraw(){
 
-if(balance<200){
+if(invites>=10){
 
-alert("Minimum withdraw = 200 coins");
-
-}else{
-
-alert("Withdraw request submitted ✅");
+alert("₹40 Withdraw Request Submitted ✅");
 
 }
+else{
+
+alert("Invite 10 friends first ❌");
+
 }
-
-function updateBalance(){
-
-document.getElementById("balanceBox").innerText=
-"Balance: "+balance+" Coins";
 
 }
 
 
-/* LIVE WITHDRAW TICKER */
 
-let names=["Rahul","Amit","Sonia","Priya","Rohit","Anjali","Karan","Vikas"];
+function updateUI(){
 
-function randomWithdraw(){
+document.getElementById("inviteBox").innerText=
+"Invites: "+invites+" / 10";
 
-let user=names[Math.floor(Math.random()*names.length)];
-
-let amount=[120,250,500,750][Math.floor(Math.random()*4)];
-
-document.getElementById("liveWithdraw").innerText=
-user+" withdrew ₹"+amount+" successfully";
+document.getElementById("coinBox").innerText=
+"Coins: "+coins;
 
 }
-
-setInterval(randomWithdraw,3000);
 
 </script>
 
